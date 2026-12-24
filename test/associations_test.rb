@@ -123,7 +123,7 @@ class AssociationsTest < InternationalizeTestCase
   def test_query_with_joins_on_belongs_to
     results = Article.joins(:author)
       .where(authors: { email: "john@example.com" })
-      .international(title: "Hello World")
+      .i18n_where(title: "Hello World")
       .to_a
 
     assert_equal(1, results.size)
@@ -166,7 +166,7 @@ class AssociationsTest < InternationalizeTestCase
   def test_query_through_has_many
     results = Comment.joins(:article)
       .where(articles: { status: "published" })
-      .international(body: "Great", match: :partial)
+      .i18n_where(body: "Great", match: :partial)
       .to_a
 
     assert_equal(1, results.size)
@@ -186,7 +186,7 @@ class AssociationsTest < InternationalizeTestCase
   # ===================
 
   def test_search_with_multiple_conditions
-    results = Article.international(title: "Hello", match: :partial)
+    results = Article.i18n_where(title: "Hello", match: :partial)
       .where(status: "published", published: true)
       .to_a
 
@@ -239,7 +239,7 @@ class AssociationsTest < InternationalizeTestCase
 
   def test_chained_locale_queries_with_associations
     results = Article.includes(:author)
-      .international(title: "Hello World")
+      .i18n_where(title: "Hello World")
       .merge(Article.translated(:title, locale: :de))
       .to_a
 
@@ -248,8 +248,8 @@ class AssociationsTest < InternationalizeTestCase
   end
 
   def test_complex_query_with_or_conditions
-    query1 = Article.international(title: "Hello World")
-    query2 = Article.international(title: "Goodbye")
+    query1 = Article.i18n_where(title: "Hello World")
+    query2 = Article.i18n_where(title: "Goodbye")
 
     results = query1.or(query2).to_a
 
@@ -272,7 +272,7 @@ class AssociationsTest < InternationalizeTestCase
   def test_nested_association_query
     subcategory_ids = @category.children.pluck(:id)
     results = Product.where(category_id: subcategory_ids)
-      .international(name: "iPhone")
+      .i18n_where(name: "iPhone")
       .to_a
 
     assert_equal(1, results.size)

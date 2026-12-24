@@ -3,6 +3,8 @@
 require "test_helper"
 
 class AdaptersTest < Minitest::Test
+  MockConnection = Struct.new(:adapter_name)
+
   # ===================
   # SQLite Adapter
   # ===================
@@ -164,10 +166,7 @@ class AdaptersTest < Minitest::Test
   end
 
   def test_unsupported_adapter_raises_error
-    mock_connection = Object.new
-    def mock_connection.adapter_name
-      "oracle"
-    end
+    mock_connection = MockConnection.new("oracle")
 
     error = assert_raises(Internationalize::Adapters::UnsupportedAdapter) do
       Internationalize::Adapters.resolve(mock_connection)
@@ -178,10 +177,7 @@ class AdaptersTest < Minitest::Test
   end
 
   def test_resolve_with_postgresql_adapter
-    mock_connection = Object.new
-    def mock_connection.adapter_name
-      "postgresql"
-    end
+    mock_connection = MockConnection.new("postgresql")
 
     adapter = Internationalize::Adapters.resolve(mock_connection)
 
@@ -189,10 +185,7 @@ class AdaptersTest < Minitest::Test
   end
 
   def test_resolve_with_mysql_adapter
-    mock_connection = Object.new
-    def mock_connection.adapter_name
-      "mysql2"
-    end
+    mock_connection = MockConnection.new("mysql2")
 
     adapter = Internationalize::Adapters.resolve(mock_connection)
 
@@ -200,10 +193,7 @@ class AdaptersTest < Minitest::Test
   end
 
   def test_resolve_with_trilogy_adapter
-    mock_connection = Object.new
-    def mock_connection.adapter_name
-      "trilogy"
-    end
+    mock_connection = MockConnection.new("trilogy")
 
     adapter = Internationalize::Adapters.resolve(mock_connection)
 
@@ -311,7 +301,7 @@ class QueryAdapterIntegrationTest < InternationalizeTestCase
   def test_international_uses_correct_adapter
     # This test verifies the international method correctly uses the adapter
     # by checking the generated SQL contains the expected syntax
-    sql = Article.international(title: "Hello World", locale: :en).to_sql
+    sql = Article.i18n_where(title: "Hello World", locale: :en).to_sql
 
     case DATABASE_ADAPTER
     when "postgresql", "postgres"
@@ -326,7 +316,7 @@ class QueryAdapterIntegrationTest < InternationalizeTestCase
   end
 
   def test_international_partial_generates_correct_sql
-    sql = Article.international(title: "Hello", match: :partial, locale: :en).to_sql
+    sql = Article.i18n_where(title: "Hello", match: :partial, locale: :en).to_sql
 
     case DATABASE_ADAPTER
     when "postgresql", "postgres"

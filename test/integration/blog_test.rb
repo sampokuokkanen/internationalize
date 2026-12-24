@@ -89,12 +89,12 @@ class BlogIntegrationTest < IntegrationTestCase
     Blog.create!(title_translations: { "en" => "JavaScript Guide", "de" => "JavaScript Handbuch" })
 
     # Search in English
-    results = Blog.international(title: "Rails", match: :partial, locale: :en).to_a
+    results = Blog.i18n_where(title: "Rails", match: :partial, locale: :en).to_a
     assert_equal 1, results.size
     assert_equal "Rails Tutorial", results.first.title_en
 
     # Search in German
-    results = Blog.international(title: "Anleitung", match: :partial, locale: :de).to_a
+    results = Blog.i18n_where(title: "Anleitung", match: :partial, locale: :de).to_a
     assert_equal 1, results.size
     assert_equal "Rails Anleitung", results.first.title_de
   end
@@ -163,7 +163,7 @@ class BlogIntegrationTest < IntegrationTestCase
       author: "Bob",
     )
 
-    results = Blog.international(title: "Post", match: :partial, locale: :en)
+    results = Blog.i18n_where(title: "Post", match: :partial, locale: :en)
       .where(published: true)
       .to_a
 
@@ -180,8 +180,8 @@ class BlogIntegrationTest < IntegrationTestCase
     )
 
     # Find posts where English title is "Hello World" AND German title is "Hallo Welt"
-    results = Blog.international(title: "Hello World", locale: :en)
-      .merge(Blog.international(title: "Hallo Welt", locale: :de))
+    results = Blog.i18n_where(title: "Hello World", locale: :en)
+      .merge(Blog.i18n_where(title: "Hallo Welt", locale: :de))
       .to_a
 
     assert_equal 1, results.size
@@ -215,7 +215,7 @@ class BlogIntegrationTest < IntegrationTestCase
     Blog.create!(title_translations: { "ja" => "中国語のタイトル" })
 
     # Search for "日本語" (Japanese)
-    results = Blog.international(title: "日本語", match: :partial, locale: :ja).to_a
+    results = Blog.i18n_where(title: "日本語", match: :partial, locale: :ja).to_a
     assert_equal 1, results.size
     assert_equal "日本語のタイトル", results.first.title_ja
   end
@@ -224,7 +224,7 @@ class BlogIntegrationTest < IntegrationTestCase
     blog = Blog.create!(title_translations: { "ja" => "東京都" })
     Blog.create!(title_translations: { "ja" => "京都府" })
 
-    results = Blog.international(title: "東京都", locale: :ja).to_a
+    results = Blog.i18n_where(title: "東京都", locale: :ja).to_a
     assert_equal 1, results.size
     assert_equal blog, results.first
   end

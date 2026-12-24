@@ -98,6 +98,57 @@ jobs:
           DATABASE_PASSWORD: root
         run: bundle exec rake test
 
+  # The unit tests compiled to the BEAM, by Corundum and with Rails master, both
+  # at a pinned commit so that a failure is this repository's. The versions are
+  # those of Corundum's own CI (.github/workflows/ci.yml there): move them together.
+  test-corundum:
+    name: test (Corundum)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      CORUNDUM_COMMIT: "04b7dc1504ce2764cd0020352d1eddd3a84676d4"
+      RAILS_COMMIT: fa4220e52bb9183b3f8936da3090d90d5cf5b8c5
+      OTP_VERSION: "29.2.1"
+      ELIXIR_COMMIT: f44e5f76f6222bedcbc1dd8c84d1d948f037b04e
+      RUBY_VERSION: "4.0.10"
+      BUNDLE_GEMFILE: ${{ github.workspace }}/test/Gemfile
+
+    steps:
+      # (its setup action builds in the workspace's root, so this gem goes under vendor)
+      - name: Check out Corundum
+        uses: actions/checkout@v4
+        with:
+          repository: sampokuokkanen/corundum
+          ref: ${{ env.CORUNDUM_COMMIT }}
+          persist-credentials: false
+
+      - name: Check out this gem
+        uses: actions/checkout@v4
+        with:
+          path: vendor/internationalize
+          persist-credentials: false
+
+      - name: Check out Rails
+        uses: actions/checkout@v4
+        with:
+          repository: rails/rails
+          ref: ${{ env.RAILS_COMMIT }}
+          path: vendor/rails
+          persist-credentials: false
+
+      - name: Build Corundum
+        uses: ./.github/actions/setup
+
+      - name: Run tests (Corundum, SQLite)
+        working-directory: vendor/internationalize
+        run: |
+          rails="$GITHUB_WORKSPACE/vendor/rails"
+          "$GITHUB_WORKSPACE/corundum" --compile -I test/corundum -I lib -I test \
+            -I "$rails/activesupport/lib" -I "$rails/activemodel/lib" -I "$rails/activerecord/lib" \
+            test/corundum/run.rb </dev/null
+
   lint:
     runs-on: ubuntu-latest
 

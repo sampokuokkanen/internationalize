@@ -72,8 +72,6 @@ The test suite uses SQLite in-memory database by default. Tests for PostgreSQL a
 - `international_order` - Order by translated field
 - `translated` / `untranslated` - Find records with/without translations
 
-The old `international` query method is deprecated in favor of `i18n_where`.
-
 ### Accessor Methods
 
 For an `international :title` declaration:

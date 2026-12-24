@@ -352,6 +352,8 @@ class ModelTest < InternationalizeTestCase
   end
 
   def test_warns_when_column_missing_default
+    skip_on_corundum
+
     # Create a table without default: {}
     ActiveRecord::Schema.define do
       create_table(:no_default_posts, force: true) do |t|
@@ -381,6 +383,8 @@ class ModelTest < InternationalizeTestCase
 
   def test_rejects_hyphenated_locales
     original_locales = I18n.available_locales
+    skip_on_corundum
+
     I18n.available_locales = [:en, :"zh-TW"]
 
     error = assert_raises(ArgumentError) do

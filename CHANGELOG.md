@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - Unreleased
+
+### Removed (BREAKING)
+
+- **Removed deprecated `international` query method** - Use `i18n_where` or `international_where` instead
+  - Before: `Article.international(title: "Hello")`
+  - After: `Article.i18n_where(title: "Hello")`
+  - The `international` class method is now only used for attribute declaration: `international :title, :description`
+
 ## [0.6.0] - 2025-02-02
 
 ### Added
