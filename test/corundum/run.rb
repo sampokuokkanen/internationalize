@@ -14,4 +14,4 @@ require_relative "../query_test"
 require_relative "../rich_text_test"
 require_relative "../validations_test"
 
-exit(1) unless Minitest.run.zero?
+exit(1) if Minitest.run.positive?
