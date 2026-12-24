@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # A stand-in for Minitest on Corundum, which can't compile Minitest itself yet
 # (it goes by threads, mutexes and at_exit). It has the assertions these tests
 # use, and runs every test_* method, in order: see run.rb.
@@ -12,7 +14,6 @@ module Minitest
 
     def assert(ok, msg = nil)
       raise Assertion, (msg || "Expected #{ok.inspect} to be truthy.") unless ok
-      true
     end
 
     def refute(ok, msg = nil) = assert(!ok, msg || "Expected #{ok.inspect} to not be truthy.")
@@ -44,31 +45,34 @@ module Minitest
     end
   end
 
-  def self.run
-    ran = failed = skipped = 0
-    Test.descendants.sort_by(&:name).each do |c|
-      c.public_instance_methods.map(&:to_s).grep(/\Atest_/).sort.each do |m|
-        ran += 1
-        begin
-          t = c.new
+  class << self
+    # -> how many failed
+    def run
+      ran = failed = skipped = 0
+      Test.descendants.sort_by(&:name).each do |c|
+        c.public_instance_methods.map(&:to_s).grep(/\Atest_/).sort.each do |m|
+          ran += 1
           begin
-            t.before_setup
-            t.setup
-            t.send(m)
-          ensure
-            t.teardown
+            t = c.new
+            begin
+              t.before_setup
+              t.setup
+              t.send(m)
+            ensure
+              t.teardown
+            end
+            puts "ok #{c}##{m}"
+          rescue Skip => e
+            skipped += 1
+            puts "skip #{c}##{m}: #{e.message}"
+          rescue StandardError, ScriptError => e
+            failed += 1
+            puts "FAIL #{c}##{m}: #{e.class}: #{e.message}"
           end
-          puts "ok #{c}##{m}"
-        rescue Skip => e
-          skipped += 1
-          puts "skip #{c}##{m}: #{e.message}"
-        rescue Exception => e
-          failed += 1
-          puts "FAIL #{c}##{m}: #{e.class}: #{e.message}"
         end
       end
+      puts "#{ran} runs, #{failed} failures, #{skipped} skips"
+      failed
     end
-    puts "#{ran} runs, #{failed} failures, #{skipped} skips"
-    failed == 0
   end
 end
