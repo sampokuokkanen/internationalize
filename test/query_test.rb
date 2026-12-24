@@ -29,14 +29,14 @@ class QueryTest < InternationalizeTestCase
   # ===================
 
   def test_international_finds_exact_translation
-    results = Article.international(title: "Hello World").to_a
+    results = Article.i18n_where(title: "Hello World").to_a
 
     assert_equal(1, results.size)
     assert_equal(@hello, results.first)
   end
 
   def test_international_respects_locale_option
-    results = Article.international(title: "Hallo Welt", locale: :de).to_a
+    results = Article.i18n_where(title: "Hallo Welt", locale: :de).to_a
 
     assert_equal(1, results.size)
     assert_equal(@hello, results.first)
@@ -44,20 +44,20 @@ class QueryTest < InternationalizeTestCase
 
   def test_international_uses_current_locale_by_default
     I18n.locale = :de
-    results = Article.international(title: "Hallo Welt").to_a
+    results = Article.i18n_where(title: "Hallo Welt").to_a
 
     assert_equal(1, results.size)
     assert_equal(@hello, results.first)
   end
 
   def test_international_returns_empty_for_wrong_locale
-    results = Article.international(title: "Hello World", locale: :de).to_a
+    results = Article.i18n_where(title: "Hello World", locale: :de).to_a
 
     assert_empty(results)
   end
 
   def test_international_with_multiple_conditions
-    results = Article.international(title: "Hello World", description: "A greeting").to_a
+    results = Article.i18n_where(title: "Hello World", description: "A greeting").to_a
 
     assert_equal(1, results.size)
     assert_equal(@hello, results.first)
@@ -65,7 +65,7 @@ class QueryTest < InternationalizeTestCase
 
   def test_international_raises_for_non_international_attributes
     error = assert_raises(ArgumentError) do
-      Article.international(status: "published").to_a
+      Article.i18n_where(status: "published").to_a
     end
 
     assert_includes(error.message, "status is not an international attribute")
@@ -103,34 +103,34 @@ class QueryTest < InternationalizeTestCase
   # ===================
 
   def test_international_partial_finds_partial_matches
-    results = Article.international(title: "Hello", match: :partial).to_a
+    results = Article.i18n_where(title: "Hello", match: :partial).to_a
 
     assert_equal(1, results.size)
     assert_equal(@hello, results.first)
   end
 
   def test_international_partial_is_case_insensitive_by_default
-    results = Article.international(title: "hello", match: :partial).to_a
+    results = Article.i18n_where(title: "hello", match: :partial).to_a
 
     assert_equal(1, results.size)
     assert_equal(@hello, results.first)
   end
 
   def test_international_partial_case_sensitive
-    results = Article.international(title: "hello", match: :partial, case_sensitive: true).to_a
+    results = Article.i18n_where(title: "hello", match: :partial, case_sensitive: true).to_a
 
     assert_empty(results)
   end
 
   def test_international_partial_case_sensitive_finds_exact_case
-    results = Article.international(title: "Hello", match: :partial, case_sensitive: true).to_a
+    results = Article.i18n_where(title: "Hello", match: :partial, case_sensitive: true).to_a
 
     assert_equal(1, results.size)
     assert_equal(@hello, results.first)
   end
 
   def test_international_partial_finds_substring
-    results = Article.international(title: "orld", match: :partial).to_a
+    results = Article.i18n_where(title: "orld", match: :partial).to_a
 
     assert_equal(1, results.size)
     assert_equal(@hello, results.first)
@@ -138,14 +138,14 @@ class QueryTest < InternationalizeTestCase
 
   def test_international_partial_escapes_special_characters
     article = Article.create!(title_translations: { "en" => "100% complete" })
-    results = Article.international(title: "100%", match: :partial).to_a
+    results = Article.i18n_where(title: "100%", match: :partial).to_a
 
     assert_equal(1, results.size)
     assert_equal(article, results.first)
   end
 
   def test_international_partial_with_locale_option
-    results = Article.international(title: "Welt", match: :partial, locale: :de).to_a
+    results = Article.i18n_where(title: "Welt", match: :partial, locale: :de).to_a
 
     assert_equal(1, results.size)
     assert_equal(@hello, results.first)
@@ -249,7 +249,7 @@ class QueryTest < InternationalizeTestCase
   # ===================
 
   def test_international_combined_with_ar_where
-    results = Article.international(title: "Hello World")
+    results = Article.i18n_where(title: "Hello World")
       .where(published: true)
       .to_a
 
@@ -258,7 +258,7 @@ class QueryTest < InternationalizeTestCase
   end
 
   def test_international_partial_combined_with_ar_where
-    results = Article.international(title: "Hello", match: :partial)
+    results = Article.i18n_where(title: "Hello", match: :partial)
       .where(status: "published")
       .to_a
 
@@ -273,7 +273,7 @@ class QueryTest < InternationalizeTestCase
       published: false,
     )
 
-    results = Article.international(title: "Hello World")
+    results = Article.i18n_where(title: "Hello World")
       .order(created_at: :asc)
       .to_a
 
@@ -294,7 +294,7 @@ class QueryTest < InternationalizeTestCase
   def test_international_with_limit
     Article.create!(title_translations: { "en" => "Hello World" })
 
-    results = Article.international(title: "Hello World")
+    results = Article.i18n_where(title: "Hello World")
       .limit(1)
       .to_a
 
@@ -311,7 +311,7 @@ class QueryTest < InternationalizeTestCase
   end
 
   def test_complex_chain
-    results = Article.international(title: "Hello", match: :partial)
+    results = Article.i18n_where(title: "Hello", match: :partial)
       .where(published: true, status: "published")
       .merge(Article.international_order(:title, :desc))
       .limit(10)
@@ -326,37 +326,37 @@ class QueryTest < InternationalizeTestCase
   # ===================
 
   def test_count
-    count = Article.international(title: "Hello World").count
+    count = Article.i18n_where(title: "Hello World").count
 
     assert_equal(1, count)
   end
 
   def test_exists
-    assert(Article.international(title: "Hello World").exists?)
-    refute(Article.international(title: "Nonexistent").exists?)
+    assert(Article.i18n_where(title: "Hello World").exists?)
+    refute(Article.i18n_where(title: "Nonexistent").exists?)
   end
 
   def test_first
-    result = Article.international(title: "Hello World").first
+    result = Article.i18n_where(title: "Hello World").first
 
     assert_equal(@hello, result)
   end
 
   def test_pluck
-    ids = Article.international(title: "Hello World").pluck(:id)
+    ids = Article.i18n_where(title: "Hello World").pluck(:id)
 
     assert_equal([@hello.id], ids)
   end
 
   def test_find_each
     collected = []
-    Article.international(title: "Hello World").find_each { |a| collected << a }
+    Article.i18n_where(title: "Hello World").find_each { |a| collected << a }
 
     assert_equal([@hello], collected)
   end
 
   def test_to_sql
-    sql = Article.international(title: "Hello World").to_sql
+    sql = Article.i18n_where(title: "Hello World").to_sql
 
     assert_includes(sql, "title_translations")
     assert_includes(sql, "Hello World")
@@ -370,23 +370,23 @@ class QueryTest < InternationalizeTestCase
   end
 
   def test_last
-    result = Article.international(title: "Hello World").last
+    result = Article.i18n_where(title: "Hello World").last
 
     assert_equal(@hello, result)
   end
 
   def test_empty
-    refute(Article.international(title: "Hello World").empty?)
-    assert(Article.international(title: "Nonexistent").empty?)
+    refute(Article.i18n_where(title: "Hello World").empty?)
+    assert(Article.i18n_where(title: "Nonexistent").empty?)
   end
 
   def test_any
-    assert(Article.international(title: "Hello World").any?)
-    refute(Article.international(title: "nonexistent").any?)
+    assert(Article.i18n_where(title: "Hello World").any?)
+    refute(Article.i18n_where(title: "nonexistent").any?)
   end
 
   def test_ids
-    ids = Article.international(title: "Hello World").ids
+    ids = Article.i18n_where(title: "Hello World").ids
 
     assert_equal([@hello.id], ids)
   end
@@ -396,7 +396,7 @@ class QueryTest < InternationalizeTestCase
   # ===================
 
   def test_empty_conditions
-    results = Article.international.to_a
+    results = Article.i18n_where.to_a
 
     assert_equal(3, results.size)
   end
@@ -414,7 +414,7 @@ class QueryTest < InternationalizeTestCase
 
   def test_international_raises_for_non_international_attribute
     error = assert_raises(ArgumentError) do
-      Article.international(status: "publish").to_a
+      Article.i18n_where(status: "publish").to_a
     end
 
     assert_includes(error.message, "status is not an international attribute")
@@ -422,7 +422,7 @@ class QueryTest < InternationalizeTestCase
 
   def test_international_partial_raises_for_non_international_attribute
     error = assert_raises(ArgumentError) do
-      Article.international(status: "publish", match: :partial).to_a
+      Article.i18n_where(status: "publish", match: :partial).to_a
     end
 
     assert_includes(error.message, "status is not an international attribute")
@@ -637,5 +637,18 @@ class QueryTest < InternationalizeTestCase
     results = Article.where(id: @hello.id).i18n_pluck(:title)
 
     assert_equal(["Hello World"], results)
+  end
+
+  # ===================
+  # Deprecated Query Syntax Error
+  # ===================
+
+  def test_international_with_hash_raises_helpful_error
+    error = assert_raises(ArgumentError) do
+      Article.international(title: "Hello")
+    end
+
+    assert_includes(error.message, "no longer supports querying")
+    assert_includes(error.message, "i18n_where")
   end
 end

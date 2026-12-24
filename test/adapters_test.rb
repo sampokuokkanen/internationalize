@@ -311,7 +311,7 @@ class QueryAdapterIntegrationTest < InternationalizeTestCase
   def test_international_uses_correct_adapter
     # This test verifies the international method correctly uses the adapter
     # by checking the generated SQL contains the expected syntax
-    sql = Article.international(title: "Hello World", locale: :en).to_sql
+    sql = Article.i18n_where(title: "Hello World", locale: :en).to_sql
 
     case DATABASE_ADAPTER
     when "postgresql", "postgres"
@@ -326,7 +326,7 @@ class QueryAdapterIntegrationTest < InternationalizeTestCase
   end
 
   def test_international_partial_generates_correct_sql
-    sql = Article.international(title: "Hello", match: :partial, locale: :en).to_sql
+    sql = Article.i18n_where(title: "Hello", match: :partial, locale: :en).to_sql
 
     case DATABASE_ADAPTER
     when "postgresql", "postgres"

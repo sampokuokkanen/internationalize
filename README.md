@@ -2,6 +2,7 @@
 
 [![Gem Version](https://badge.fury.io/rb/internationalize.svg)](https://rubygems.org/gems/internationalize)
 [![Build](https://github.com/sampokuokkanen/internationalize/workflows/CI/badge.svg)](https://github.com/sampokuokkanen/internationalize/actions)
+![Coverage](https://coverage.japanvoyage.jp/badges/xZ4AypsPKsZHAyvBLNe2nnZX)
 
 Lightweight, performant internationalization for Rails with JSON column storage.
 

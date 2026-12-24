@@ -34,20 +34,13 @@ module Internationalize
       #
       # @param attributes [Array<Symbol>] attributes to declare as internationalized
       #
-      # @deprecated Using this method for querying is deprecated.
-      #   Use {#i18n_where} or {#international_where} instead.
-      #
-      def international(*attributes, locale: nil, match: :exact, case_sensitive: false, **conditions)
-        if attributes.any? && attributes.first.is_a?(Symbol) && conditions.empty?
-          # Declaration mode: international :title, :description
-          declare_international_attributes(attributes)
-        else
-          # Query mode: Article.international(title: "Hello") - DEPRECATED
-          warn("[Internationalize] DEPRECATION WARNING: Using `international` for querying is deprecated. " \
-            "Use `i18n_where` or `international_where` instead. " \
-            "(called from #{caller(1..1).first})")
-          international_query(conditions, locale: locale, match: match, case_sensitive: case_sensitive)
+      def international(*attributes)
+        if attributes.first.is_a?(Hash)
+          raise ArgumentError, "international() no longer supports querying. " \
+            "Use i18n_where() or international_where() instead. " \
+            "Example: Article.i18n_where(title: 'Hello')"
         end
+        declare_international_attributes(attributes)
       end
 
       # Query translated attributes

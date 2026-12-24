@@ -36,7 +36,7 @@ class FixturesTest < Minitest::Test
 
   def test_fixture_nested_format_with_translations
     # Find the Hello World article using international query
-    article = Article.international(title: "Hello World", locale: :en).first!
+    article = Article.i18n_where(title: "Hello World", locale: :en).first!
 
     assert_equal("Hello World", article.title_en)
     assert_equal("Hallo Welt", article.title_de)
@@ -52,14 +52,14 @@ class FixturesTest < Minitest::Test
 
   def test_fixture_inline_hash_format
     # Find the Japanese article
-    article = Article.international(title: "日本文化", locale: :ja).first!
+    article = Article.i18n_where(title: "日本文化", locale: :ja).first!
 
     assert_equal("Japanese Culture", article.title_en)
     assert_equal("日本文化", article.title_ja)
   end
 
   def test_fixture_fallback_works
-    article = Article.international(title: "Hello World", locale: :en).first!
+    article = Article.i18n_where(title: "Hello World", locale: :en).first!
 
     # German locale should return German translation
     I18n.locale = :de
