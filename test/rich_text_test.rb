@@ -134,3 +134,66 @@ class RichTextHyphenatedLocaleTest < Minitest::Test
     I18n.default_locale = original_default
   end
 end
+
+class RichTextArticle < ActiveRecord::Base
+  self.table_name = "articles"
+
+  include ActionText::Attribute
+  include Internationalize::Model
+  include Internationalize::RichText
+
+  international_rich_text :body
+end
+
+class RichTextTranslationsTest < InternationalizeTestCase
+  def test_predicate_follows_the_current_locale
+    article = RichTextArticle.new
+    article.body_de = "Hallo"
+
+    refute(article.body?)
+
+    I18n.locale = :de
+
+    assert(article.body?)
+  end
+
+  def test_predicate_falls_back_to_the_default_locale
+    article = RichTextArticle.new
+    article.body_en = "Hello"
+    I18n.locale = :de
+
+    assert(article.body?)
+  end
+
+  def test_translated_does_not_fall_back
+    article = RichTextArticle.new
+    article.body_en = "Hello"
+    article.body_fr = ""
+
+    assert(article.body_translated?(:en))
+    refute(article.body_translated?(:de))
+    refute(article.body_translated?(:fr))
+  end
+
+  def test_translated_locales
+    article = RichTextArticle.new
+
+    assert_empty(article.body_translated_locales)
+
+    article.body_en = "Hello"
+    article.body_de = "Hallo"
+
+    assert_equal([:en, :de], article.body_translated_locales)
+  end
+
+  def test_hyphenated_locale_is_refused
+    original_locales = Internationalize.available_locales
+    Internationalize.available_locales = [:en, :"zh-TW"]
+
+    error = assert_raises(ArgumentError) { RichTextArticle.international_rich_text(:summary) }
+
+    assert_includes(error.message, ":zh_TW")
+  ensure
+    Internationalize.available_locales = original_locales
+  end
+end
