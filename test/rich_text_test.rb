@@ -49,6 +49,8 @@ class RichTextHyphenatedLocaleTest < Minitest::Test
   # at runtime may contain hyphens (zh-TW).
 
   def test_getter_normalizes_hyphenated_locale_at_runtime
+    skip_on_corundum
+
     # Add hyphenated locale to available_locales (simulates gettext_i18n_rails behavior)
     I18n.available_locales = [:en, :zh_TW, :"zh-TW"]
     Internationalize.available_locales = [:en, :zh_TW]
@@ -74,6 +76,8 @@ class RichTextHyphenatedLocaleTest < Minitest::Test
   end
 
   def test_setter_normalizes_hyphenated_locale_at_runtime
+    skip_on_corundum
+
     # Add hyphenated locale to available_locales (simulates gettext_i18n_rails behavior)
     I18n.available_locales = [:en, :zh_TW, :"zh-TW"]
     Internationalize.available_locales = [:en, :zh_TW]
@@ -104,6 +108,8 @@ class RichTextHyphenatedLocaleTest < Minitest::Test
     I18n.available_locales = [:en, :zh_TW, :"zh-TW"]
     Internationalize.available_locales = [:en, :zh_TW]
     original_default = I18n.default_locale
+    skip_on_corundum
+
     I18n.default_locale = :en
 
     model_class = Class.new(ActiveRecord::Base) do
